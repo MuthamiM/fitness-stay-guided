@@ -45,6 +45,10 @@ public final class TrackPrefs {
     public static final String KEY_WALK_HOME_DIST_M = "walk_home_dist_m";
     public static final String KEY_WALK_DAY = "walk_day";
     public static final String KEY_WALK_LABEL = "walk_label";
+    public static final String KEY_WALK_START_LAT = "walk_start_lat";
+    public static final String KEY_WALK_START_LON = "walk_start_lon";
+    public static final String KEY_WALK_END_LAT = "walk_end_lat";
+    public static final String KEY_WALK_END_LON = "walk_end_lon";
 
     private TrackPrefs() {}
 

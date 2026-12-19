@@ -17,6 +17,7 @@ public class LocationDao {
         public double lon;
         public float accuracy;
         public String placeName = "";
+        public String placeAddress = "";
         public boolean placePending;
         public String reason = "";
         public boolean reasonPending;
@@ -33,6 +34,7 @@ public class LocationDao {
         cv.put("lon", lon);
         cv.put("accuracy", accuracy);
         cv.put("place_name", placeName == null ? "" : placeName);
+        cv.put("place_address", "");
         cv.put("place_pending", pending ? 1 : 0);
         cv.put("reason", "");
         cv.put("reason_pending", 0);
@@ -47,6 +49,7 @@ public class LocationDao {
         cv.put("lon", lon);
         cv.put("accuracy", accuracy);
         cv.put("place_name", "");
+        cv.put("place_address", "");
         cv.put("place_pending", 1);
         cv.put("reason", "");
         cv.put("reason_pending", 1);
@@ -61,6 +64,20 @@ public class LocationDao {
         ContentValues cv = new ContentValues();
         cv.put("place_name", placeName == null ? "" : placeName);
         cv.put("place_pending", pending ? 1 : 0);
+        db.getWritableDatabase().update("locations", cv, "id=?", new String[] { String.valueOf(id) });
+    }
+
+    public void updatePlace(long id, String placeName, String placeAddress, boolean pending) {
+        ContentValues cv = new ContentValues();
+        cv.put("place_name", placeName == null ? "" : placeName);
+        cv.put("place_address", placeAddress == null ? "" : placeAddress);
+        cv.put("place_pending", pending ? 1 : 0);
+        db.getWritableDatabase().update("locations", cv, "id=?", new String[] { String.valueOf(id) });
+    }
+
+    public void updateAddress(long id, String placeAddress) {
+        ContentValues cv = new ContentValues();
+        cv.put("place_address", placeAddress == null ? "" : placeAddress);
         db.getWritableDatabase().update("locations", cv, "id=?", new String[] { String.valueOf(id) });
     }
 
@@ -80,7 +97,7 @@ public class LocationDao {
     public List<Sample> pendingReasons(int limit) {
         ArrayList<Sample> out = new ArrayList<Sample>();
         Cursor c = db.getReadableDatabase().rawQuery(
-                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending FROM locations WHERE reason_pending=1 ORDER BY ts DESC, id DESC LIMIT ?",
+                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending,place_address FROM locations WHERE reason_pending=1 ORDER BY ts DESC, id DESC LIMIT ?",
                 new String[] { String.valueOf(limit) });
         try {
             while (c.moveToNext()) out.add(read(c));
@@ -93,7 +110,7 @@ public class LocationDao {
     public List<Sample> between(long fromTs, long toTs, int limit) {
         ArrayList<Sample> out = new ArrayList<Sample>();
         Cursor c = db.getReadableDatabase().rawQuery(
-                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending FROM locations WHERE ts>=? AND ts<=? ORDER BY ts DESC, id DESC LIMIT ?",
+                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending,place_address FROM locations WHERE ts>=? AND ts<=? ORDER BY ts DESC, id DESC LIMIT ?",
                 new String[] { String.valueOf(fromTs), String.valueOf(toTs), String.valueOf(limit) });
         try {
             while (c.moveToNext()) out.add(read(c));
@@ -105,7 +122,7 @@ public class LocationDao {
 
     public Sample getById(long id) {
         Cursor c = db.getReadableDatabase().rawQuery(
-                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending FROM locations WHERE id=? LIMIT 1",
+                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending,place_address FROM locations WHERE id=? LIMIT 1",
                 new String[] { String.valueOf(id) });
         try {
             if (c.moveToFirst()) return read(c);
@@ -117,7 +134,7 @@ public class LocationDao {
 
     public Sample latest() {
         Cursor c = db.getReadableDatabase().rawQuery(
-                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending FROM locations ORDER BY ts DESC, id DESC LIMIT 1", null);
+                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending,place_address FROM locations ORDER BY ts DESC, id DESC LIMIT 1", null);
         try {
             if (c.moveToFirst()) return read(c);
             return null;
@@ -129,7 +146,7 @@ public class LocationDao {
     public List<Sample> lastN(int n) {
         ArrayList<Sample> out = new ArrayList<Sample>();
         Cursor c = db.getReadableDatabase().rawQuery(
-                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending FROM locations ORDER BY ts DESC, id DESC LIMIT ?",
+                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending,place_address FROM locations ORDER BY ts DESC, id DESC LIMIT ?",
                 new String[] { String.valueOf(n) });
         try {
             while (c.moveToNext()) out.add(read(c));
@@ -142,7 +159,7 @@ public class LocationDao {
     public List<Sample> since(long sinceTs, int limit) {
         ArrayList<Sample> out = new ArrayList<Sample>();
         Cursor c = db.getReadableDatabase().rawQuery(
-                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending FROM locations WHERE ts>=? ORDER BY ts DESC, id DESC LIMIT ?",
+                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending,place_address FROM locations WHERE ts>=? ORDER BY ts DESC, id DESC LIMIT ?",
                 new String[] { String.valueOf(sinceTs), String.valueOf(limit) });
         try {
             while (c.moveToNext()) out.add(read(c));
@@ -155,7 +172,7 @@ public class LocationDao {
     public List<Sample> pendingNames(int limit) {
         ArrayList<Sample> out = new ArrayList<Sample>();
         Cursor c = db.getReadableDatabase().rawQuery(
-                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending FROM locations WHERE place_pending=1 OR place_name='' ORDER BY ts DESC LIMIT ?",
+                "SELECT id,ts,lat,lon,accuracy,place_name,place_pending,reason,reason_pending,place_address FROM locations WHERE place_pending=1 OR place_name='' ORDER BY ts DESC LIMIT ?",
                 new String[] { String.valueOf(limit) });
         try {
             while (c.moveToNext()) out.add(read(c));
@@ -179,6 +196,12 @@ public class LocationDao {
             s.reason = c.getString(7);
             if (s.reason == null) s.reason = "";
             s.reasonPending = c.getInt(8) != 0;
+        }
+        int addrIdx = -1;
+        try { addrIdx = c.getColumnIndex("place_address"); } catch (Exception ignored) { }
+        if (addrIdx >= 0 && !c.isNull(addrIdx)) {
+            s.placeAddress = c.getString(addrIdx);
+            if (s.placeAddress == null) s.placeAddress = "";
         }
         return s;
     }

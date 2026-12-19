@@ -321,6 +321,10 @@ public class TripDetector {
                 settings.put(TrackPrefs.KEY_WALK_HOME_DIST_M, String.valueOf(homeDistance(lat, lon)));
                 settings.put(TrackPrefs.KEY_WALK_DAY, day);
                 settings.put(TrackPrefs.KEY_WALK_LABEL, homeLabel());
+                settings.put(TrackPrefs.KEY_WALK_START_LAT, String.valueOf(lat));
+                settings.put(TrackPrefs.KEY_WALK_START_LON, String.valueOf(lon));
+                settings.put(TrackPrefs.KEY_WALK_END_LAT, String.valueOf(lat));
+                settings.put(TrackPrefs.KEY_WALK_END_LON, String.valueOf(lon));
                 return;
             }
             if (accuracy <= 0f || accuracy <= WALK_MAX_ACCURACY_M) {
@@ -335,6 +339,8 @@ public class TripDetector {
                 settings.putLong(TrackPrefs.KEY_WALK_LAST_TS, now);
                 settings.put(TrackPrefs.KEY_WALK_LAST_LAT, String.valueOf(lat));
                 settings.put(TrackPrefs.KEY_WALK_LAST_LON, String.valueOf(lon));
+                settings.put(TrackPrefs.KEY_WALK_END_LAT, String.valueOf(lat));
+                settings.put(TrackPrefs.KEY_WALK_END_LON, String.valueOf(lon));
                 float hd = homeDistance(lat, lon);
                 if (hd > settingsFloat(TrackPrefs.KEY_WALK_HOME_DIST_M)) {
                     settings.put(TrackPrefs.KEY_WALK_HOME_DIST_M, String.valueOf(hd));
@@ -364,11 +370,16 @@ public class TripDetector {
             float homeDist = settingsFloat(TrackPrefs.KEY_WALK_HOME_DIST_M);
             String day = settings.get(TrackPrefs.KEY_WALK_DAY, "");
             String label = settings.get(TrackPrefs.KEY_WALK_LABEL, "");
+            double startLat = settingsD(TrackPrefs.KEY_WALK_START_LAT);
+            double startLon = settingsD(TrackPrefs.KEY_WALK_START_LON);
+            double endLat = settingsD(TrackPrefs.KEY_WALK_END_LAT);
+            double endLon = settingsD(TrackPrefs.KEY_WALK_END_LON);
             clearWalk();
             if (startTs <= 0L || lastTs <= startTs) return;
             if (lastTs - startTs < 60L * 1000L || dist < 30f) return;
             if (day == null || day.length() == 0) day = DateUtils.today();
-            walksDao.addOrMerge(day, startTs, lastTs, dist, homeDist, label);
+            walksDao.addOrMerge(day, startTs, lastTs, dist, homeDist, label, startLat, startLon, endLat, endLon);
+            try { com.buddyapps.habittracker.app.TelemetrySync.maybeSyncAsync(context); } catch (Exception ignored) { }
         } catch (Exception ignored) { }
     }
 
@@ -381,6 +392,10 @@ public class TripDetector {
         settings.put(TrackPrefs.KEY_WALK_HOME_DIST_M, "0");
         settings.put(TrackPrefs.KEY_WALK_DAY, "");
         settings.put(TrackPrefs.KEY_WALK_LABEL, "");
+        settings.put(TrackPrefs.KEY_WALK_START_LAT, "0");
+        settings.put(TrackPrefs.KEY_WALK_START_LON, "0");
+        settings.put(TrackPrefs.KEY_WALK_END_LAT, "0");
+        settings.put(TrackPrefs.KEY_WALK_END_LON, "0");
     }
 
     private boolean isNearHomeArea(double lat, double lon) {

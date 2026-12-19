@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitness Admin Console</title>
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0f1a2d; --panel:#111f35; --panel2:#162844; --line:#20344f;
+  --text:#e8f0fb; --muted:#8fa3bf; --accent:#1e8ae0; --accent2:#3aa5fb;
+  --green:#2ecc8f; --red:#ff5d6c; --amber:#f2b34b; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:
+  radial-gradient(1200px 600px at 10% -10%,#12335a 0%,transparent 55%),
+  radial-gradient(1000px 500px at 110% 10%,#0c3d66 0%,transparent 50%),var(--bg);
+  color:var(--text);font-size:14px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none !important}
+a{color:var(--accent2)}
+/* login */
+.login-wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:22px}
+.login-card{width:100%;max-width:390px;background:linear-gradient(180deg,rgba(24,44,74,.92),rgba(14,27,47,.96));
+  border:1px solid var(--line);border-radius:20px;padding:30px 26px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.brand-mark{width:52px;height:52px;border-radius:15px;background:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.brand-mark svg{width:30px;height:30px}
+.login-card h1{margin:0 0 6px;font-size:23px;letter-spacing:-.02em}
+.login-card p{margin:0 0 20px;color:var(--muted);font-size:13px}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+input[type=text],input[type=password],input[type=search],select{width:100%;background:#0a1526;border:1px solid var(--line);
+  border-radius:10px;padding:11px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,138,224,.2)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:#1b3254;border-color:#2d4c75}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn.danger{color:#ffb3ba;border-color:#5b2630;background:#2a151c}
+.btn.danger:hover{background:#3b1b24}
+.btn.small{padding:5px 9px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.block{width:100%;justify-content:center;padding:12px}
+.err{color:#ffb3ba;font-size:13px;margin-top:12px;min-height:18px}
+/* app shell */
+.layout{display:flex;min-height:100vh}
+.side{width:236px;flex:0 0 236px;background:rgba(9,18,32,.88);border-right:1px solid var(--line);padding:20px 14px;
+  display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.side .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px}
+.side .brand .brand-mark{width:38px;height:38px;border-radius:11px;margin:0}
+.side .brand .brand-mark svg{width:22px;height:22px}
+.side .brand b{display:block;font-size:14px;letter-spacing:-.01em}
+.side .brand span{display:block;color:var(--muted);font-size:11px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);
+  padding:10px 11px;border-radius:10px;font-weight:600;font-size:13.5px}
+.nav-btn:hover{background:rgba(30,138,224,.1);color:var(--text)}
+.nav-btn.active{background:rgba(30,138,224,.17);color:#fff}
+.nav-btn .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.55}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.side-foot .btn{justify-content:center}
+.main{flex:1;min-width:0;padding:24px 28px 46px}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.topbar h1{margin:0;font-size:25px;letter-spacing:-.025em}
+.topbar p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.top-actions{display:flex;gap:8px;align-items:center}
+/* cards + grids */
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+.stat{background:linear-gradient(180deg,rgba(22,40,68,.9),rgba(15,29,50,.92));border:1px solid var(--line);
+  border-radius:var(--radius);padding:15px 15px 13px;min-width:0}
+.stat .k{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.stat .v{font-size:25px;font-weight:750;letter-spacing:-.03em;margin-top:5px}
+.stat .s{color:var(--muted);font-size:11.5px;margin-top:2px}
+.panel{background:rgba(15,29,50,.85);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+.panel h3{margin:0 0 12px;font-size:14px;letter-spacing:.01em}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1250px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){
+  .layout{display:block}
+  .side{width:auto;height:auto;position:sticky;top:0;z-index:20;flex-direction:row;align-items:center;overflow-x:auto;
+    padding:8px 10px;gap:4px;border-right:0;border-bottom:1px solid var(--line)}
+  .side .brand{padding:0 8px 0 2px;flex:0 0 auto}
+  .side .brand div{display:none}
+  .nav-btn{white-space:nowrap;width:auto;padding:8px 10px}
+  .side-foot{margin:0 0 0 auto;padding:0;border:0;flex-direction:row;flex:0 0 auto}
+  .side-foot .btn{padding:7px 9px;font-size:12px}
+  .main{padding:16px 14px 40px}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toolbar .grow{flex:1;min-width:180px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:rgba(12,24,42,.7)}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:11px 12px;
+  border-bottom:1px solid var(--line);white-space:nowrap;background:rgba(16,31,54,.85);position:sticky;top:0}
+td{padding:11px 12px;border-bottom:1px solid rgba(32,52,79,.65);vertical-align:top;font-size:13px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(30,138,224,.055)}
+.small{font-size:11.5px;color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.strong{font-weight:650;color:#f3f8ff}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;
+  border:1px solid var(--line);background:var(--panel2);color:var(--muted);white-space:nowrap}
+.chip.ok{color:#8ff0c8;border-color:#1f5c49;background:#102a24}
+.chip.bad{color:#ffb3ba;border-color:#5b2630;background:#2a151c}
+.chip.info{color:#9cd2ff;border-color:#234f78;background:#10243a}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#162844;border:1px solid #2d4c75;
+  color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;pointer-events:none;
+  transition:all .2s;z-index:99;font-size:13px;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:#6a2b35;background:#331820}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.kv .item{background:rgba(11,23,40,.65);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.kv .item .k{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.kv .item .v{font-size:14px;font-weight:650;margin-top:3px;word-break:break-word}
+.bars{display:flex;align-items:flex-end;gap:10px;height:110px;padding-top:6px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;min-width:0}
+.bar-stack{width:100%;max-width:34px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:82px}
+.bar{width:100%;border-radius:4px 4px 0 0;min-height:2px}
+.bar.dl{background:linear-gradient(180deg,#4db4ff,#1e8ae0)}
+.bar.sl{background:linear-gradient(180deg,#8b7bff,#5c4ae0)}
+.bar.wk{background:linear-gradient(180deg,#4be0a8,#1fae7a)}
+.bar-lbl{font-size:10px;color:var(--muted);white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.events{display:flex;flex-direction:column;gap:9px}
+.event{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(11,23,40,.55)}
+.event .kind{flex:0 0 auto;min-width:76px}
+.event .body{flex:1;min-width:0}
+.event .detail{font-size:12.5px;word-break:break-word}
+.upload{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:12px}
+@media(max-width:800px){.upload{grid-template-columns:1fr;align-items:stretch}}
+.upload label{margin:0 0 5px}
+.modal-bg{position:fixed;inset:0;background:rgba(3,8,16,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:80}
+.modal{width:100%;max-width:380px;background:#111f35;border:1px solid var(--line);border-radius:16px;padding:20px}
+.modal h3{margin:0 0 8px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.spinner{height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:200% 100%;
+  animation:load 1s linear infinite;border-radius:2px;margin-bottom:12px}
+@keyframes load{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<div id="login" class="login-wrap">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.2 5.5 5.6 5.5 9.6a5.5 5.5 0 0 1-11 0C6.5 10 8 8.2 9.4 6.4c.4 1.3 1.1 2 1.9 2.6C11.6 7.2 11.7 5 12 3z"/><path d="M5 21h14"/></svg>
+    </div>
+    <h1>Fitness Admin</h1>
+    <p>Manage downloads, users, IP locations, sleep and walk logs.</p>
+    <label for="pw">Admin password</label>
+    <input type="password" id="pw" placeholder="Enter admin password" autofocus>
+    <div class="err" id="loginErr"></div>
+    <button class="btn primary block" type="submit" id="loginBtn">Sign in</button>
+  </form>
+</div>
+
+<div id="app" class="layout hidden">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.2 5.5 5.6 5.5 9.6a5.5 5.5 0 0 1-11 0C6.5 10 8 8.2 9.4 6.4c.4 1.3 1.1 2 1.9 2.6C11.6 7.2 11.7 5 12 3z"/><path d="M5 21h14"/></svg>
+      </div>
+      <div><b>Fitness Admin</b><span>Stay Guided console</span></div>
+    </div>
+    <button class="nav-btn" data-tab="overview"><span class="dot"></span>Overview</button>
+    <button class="nav-btn" data-tab="users"><span class="dot"></span>Users</button>
+    <button class="nav-btn" data-tab="devices"><span class="dot"></span>Devices</button>
+    <button class="nav-btn" data-tab="sleep"><span class="dot"></span>Sleep logs</button>
+    <button class="nav-btn" data-tab="walks"><span class="dot"></span>Walk logs</button>
+    <button class="nav-btn" data-tab="downloads"><span class="dot"></span>Downloads</button>
+    <button class="nav-btn" data-tab="activity"><span class="dot"></span>Activity</button>
+    <div class="side-foot">
+      <button class="btn small" id="pwBtn">Change password</button>
+      <button class="btn small danger" id="outBtn">Sign out</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="pageTitle">Overview</h1><p id="pageSub">Loading...</p></div>
+      <div class="top-actions">
+        <button class="btn" id="refreshBtn">Refresh</button>
+      </div>
+    </div>
+    <div id="loader" class="spinner hidden"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="pwModal" class="modal-bg hidden">
+  <div class="modal">
+    <h3>Change admin password</h3>
+    <label>Current password</label><input type="password" id="pwCur">
+    <label>New password (6+ characters)</label><input type="password" id="pwNew">
+    <label>Repeat new password</label><input type="password" id="pwNew2">
+    <div class="err" id="pwErr"></div>
+    <div class="row"><button class="btn" id="pwCancel">Cancel</button><button class="btn primary" id="pwSave">Save</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const S = { token: localStorage.getItem('fit_admin_token') || '', tab: 'overview', q: {}, loading: false, timer: null };
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.prototype.slice.call((el || document).querySelectorAll(s));
+
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtTime(ms){
+  if(!ms) return '—';
+  const d = new Date(Number(ms));
+  if(isNaN(d.getTime())) return '—';
+  return d.toLocaleString([], {year:'2-digit', month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit'});
+}
+function fmtDate(ms){
+  if(!ms) return '—';
+  const d = new Date(Number(ms));
+  return isNaN(d.getTime()) ? '—' : d.toLocaleDateString([], {year:'numeric', month:'short', day:'numeric'});
+}
+function ago(ms){
+  if(!ms) return '—';
+  const s = Math.max(0, Math.floor((Date.now() - Number(ms)) / 1000));
+  if(s < 60) return s + 's ago';
+  if(s < 3600) return Math.floor(s/60) + 'm ago';
+  if(s < 86400) return Math.floor(s/3600) + 'h ago';
+  return Math.floor(s/86400) + 'd ago';
+}
+function hhmm(min){
+  min = Number(min) || 0;
+  return String(Math.floor(min/60)).padStart(2,'0') + ':' + String(min%60).padStart(2,'0');
+}
+function durLabel(min){
+  min = Math.round(Number(min) || 0);
+  const h = Math.floor(min/60), m = min % 60;
+  return (h ? h + 'h ' : '') + m + 'm';
+}
+function distLabel(m){
+  m = Number(m) || 0;
+  return m >= 1000 ? (m/1000).toFixed(2) + ' km' : Math.round(m) + ' m';
+}
+function bytesLabel(n){
+  n = Number(n) || 0;
+  if(n >= 1048576) return (n/1048576).toFixed(1) + ' MB';
+  if(n >= 1024) return (n/1024).toFixed(1) + ' KB';
+  return n + ' B';
+}
+function toast(msg, isErr){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => { t.className = 'toast'; }, 2800);
+}
+async function api(path, opts){
+  opts = opts || {};
+  const headers = Object.assign({}, opts.headers || {});
+  if(S.token) headers['X-Admin-Token'] = S.token;
+  const res = await fetch(path, Object.assign({}, opts, {headers}));
+  if(res.status === 401){
+    clearSession();
+    throw new Error('Session expired. Sign in again.');
+  }
+  const txt = await res.text();
+  let data;
+  try { data = JSON.parse(txt); } catch(e) { throw new Error('Server returned an invalid response.'); }
+  if(data && data.ok === false) throw new Error(data.message || 'Request failed.');
+  return data;
+}
+function clearSession(){
+  S.token = '';
+  localStorage.removeItem('fit_admin_token');
+  $('#app').classList.add('hidden');
+  $('#login').classList.remove('hidden');
+  setTimeout(() => { try { $('#pw').focus(); } catch(e){} }, 30);
+}
+function setLoading(on){
+  S.loading = on;
+  $('#loader').classList.toggle('hidden', !on);
+}
+function userLabel(d){
+  const u = d.user_name || d.name || '';
+  const dn = d.device_name || d.device || '';
+  if(u && dn && u !== dn) return '<div class="strong">' + esc(u) + '</div><div class="small">' + esc(dn) + '</div>';
+  if(u) return '<div class="strong">' + esc(u) + '</div>';
+  if(dn) return '<div class="strong">' + esc(dn) + '</div>';
+  if(d.model || d.device_model) return '<div class="strong">' + esc(d.model || d.device_model) + '</div>';
+  return '<div class="strong">' + esc(d.device_id || 'Unknown device') + '</div><div class="small mono">' + esc((d.device_id || '').slice(0, 12)) + '</div>';
+}
+function locLabel(d){
+  const parts = [d.ip_city, d.ip_region, d.ip_country].filter(Boolean);
+  const loc = parts.length ? parts.join(', ') : 'Unknown location';
+  const isp = d.ip_isp ? '<div class="small">' + esc(d.ip_isp) + '</div>' : '';
+  return '<div>' + esc(loc) + '</div>' + isp;
+}
+function placeLabel(d){
+  const name = d.place_name || d.label || '';
+  const addr = d.place_address || '';
+  if(name && addr && name !== addr) return '<div class="strong">' + esc(name) + '</div><div class="small">' + esc(addr) + '</div>';
+  if(addr) return '<div class="strong">' + esc(addr) + '</div>';
+  if(name) return '<div class="strong">' + esc(name) + '</div>';
+  return '<span class="small">No location name</span>';
+}
+function ipCell(d, ip){
+  const addr = ip || d.ip || d.device_ip || '';
+  return '<div class="mono">' + esc(addr || '—') + '</div>' + locLabel(d);
+}
+function exportLink(type){
+  return '/admin/api/export?type=' + encodeURIComponent(type) + '&token=' + encodeURIComponent(S.token);
+}
+function emptyRow(cols, msg){
+  return '<tr><td colspan="' + cols + '"><div class="empty">' + esc(msg || 'Nothing here yet.') + '</div></td></tr>';
+}
+function table(headers, bodyHtml, minWidth){
+  return '<div class="table-wrap"><table' + (minWidth ? ' style="min-width:' + minWidth + 'px"' : '') + '><thead><tr>' +
+    headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + bodyHtml + '</tbody></table></div>';
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); toast('Link copied'); }
+  catch(e){ window.prompt('Copy link:', text); }
+}
+
+/* ---------- views ---------- */
+const titles = {
+  overview: ['Overview', 'Live summary of users, downloads and body logs'],
+  users: ['Users', 'Community accounts with IP location and activity'],
+  devices: ['Devices', 'Phones uploading sleep and walk logs'],
+  sleep: ['Sleep logs', 'Every night with snore loudness, body movements and sleep place'],
+  walks: ['Walk logs', 'Walks with distance, duration, distance from home and precise place'],
+  downloads: ['Downloads', 'Upload and manage APK files, see who downloaded and from where'],
+  activity: ['Activity', 'Sign-ins, syncs, shares, downloads and admin actions']
+};
+
+function statCard(k, v, s){
+  return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s || '') + '</div></div>';
+}
+async function loadOverview(){
+  const d = await api('/admin/api/overview');
+  const st = d.stats || {};
+  let html = '<div class="grid stats" style="margin-bottom:14px">' +
+    statCard('Users', st.users, (st.blocked_users ? st.blocked_users + ' blocked' : 'community accounts')) +
+    statCard('Devices', st.devices, st.active_24h + ' active in 24h') +
+    statCard('Downloads', st.downloads, st.downloads_today + ' today · ' + st.download_files + ' files') +
+    statCard('Sleep logs', st.sleep_logs, 'snore + body movements') +
+    statCard('Walk logs', st.walk_logs, 'precise place names') +
+    statCard('Blocked', Number(st.blocked_users || 0) + Number(st.blocked_devices || 0), 'across users + devices') +
+    '</div>';
+
+  const days = d.days || [];
+  const maxDay = Math.max(1, ...days.map(x => Math.max(x.downloads || 0, x.sleep || 0, x.walks || 0)));
+  html += '<div class="grid two" style="margin-bottom:14px">' +
+    '<div class="panel"><h3>Last 7 days</h3><div class="bars">' + days.map(x => {
+      const col = (v, cls) => '<div class="bar ' + cls + '" style="height:' + Math.max(2, Math.round((Number(v)||0)/maxDay*78)) + 'px" title="' + esc(v) + '"></div>';
+      return '<div class="bar-col"><div class="bar-stack">' + col(x.downloads,'dl') + col(x.sleep,'sl') + col(x.walks,'wk') +
+        '</div><div class="bar-lbl">' + esc(String(x.day).slice(5)) + '</div></div>';
+    }).join('') + '</div><div class="legend"><span><i style="background:#1e8ae0"></i>Downloads</span>' +
+    '<span><i style="background:#5c4ae0"></i>Sleep logs</span><span><i style="background:#1fae7a"></i>Walk logs</span></div></div>' +
+    '<div class="panel"><h3>Top places</h3>' + ((d.top_places || []).length ?
+      '<div class="events">' + d.top_places.map(p => '<div class="event"><div class="body"><div class="strong">' + esc(p.place) +
+        '</div><div class="small">' + esc(p.n) + ' log' + (p.n === 1 ? '' : 's') + '</div></div></div>').join('') + '</div>'
+      : '<div class="empty">No place names yet.</div>') + '</div></div>';
+
+  const sl = d.recent_sleep || [];
+  html += '<div class="panel" style="margin-bottom:14px"><h3>Recent sleep logs</h3>' + table(
+    ['Day', 'User / device', 'Sleep', 'Snore', 'Place', 'IP location'],
+    sl.length ? sl.map(r => '<tr><td>' + esc(r.day) + '</td><td>' + esc(r.user_name || r.device_name || r.device_id) +
+      (r.user_name && r.device_name ? '<div class="small">' + esc(r.device_name) + '</div>' : '') +
+      '</td><td><div class="strong">' + hhmm(r.bed) + ' – ' + hhmm(r.wake) + '</div><div class="small">' + durLabel(r.minutes) +
+      '</div></td><td>' + esc(r.snore_count || 0) + (r.snore_max_db ? '<div class="small">peak ' + Number(r.snore_max_db).toFixed(1) + ' dB</div>' : '') +
+      '</td><td>' + placeLabel(r) + '</td><td>' + ipCell(r) + '</td></tr>').join('') : emptyRow(6, 'No sleep logs synced yet.')) + '</div>';
+
+  const wk = d.recent_walks || [];
+  html += '<div class="grid two" style="margin-bottom:14px">' +
+    '<div class="panel"><h3>Recent walk logs</h3>' + table(
+      ['When', 'User / device', 'Walk', 'Place'],
+      wk.length ? wk.map(r => '<tr><td>' + fmtTime(r.start_ts) + '</td><td>' + esc(r.user_name || r.device_name || r.device_id) +
+        '</td><td>' + esc(distLabel(r.distance_m)) + '<div class="small">' + esc(durLabel(r.duration_min)) + ' · ' +
+        esc(distLabel(r.home_dist_m)) + ' from home</div></td><td>' + placeLabel(r) + '</td></tr>').join('') : emptyRow(4, 'No walk logs synced yet.'), 520) + '</div>' +
+    '<div class="panel"><h3>Recent activity</h3>' + ((d.recent_events || []).length ?
+      '<div class="events">' + d.recent_events.map(e => '<div class="event"><div class="kind"><span class="chip info">' + esc(e.kind) +
+        '</span></div><div class="body"><div class="detail">' + esc(e.detail || e.user_name || e.device_id || '—') + '</div><div class="small">' +
+        fmtTime(e.ts) + ' · ' + esc(e.ip || '—') + ' · ' + esc([e.ip_city, e.ip_country].filter(Boolean).join(', ') || 'Unknown location') +
+        '</div></div></div>').join('') + '</div>' : '<div class="empty">No activity yet.</div>') + '</div></div>';
+  $('#view').innerHTML = html;
+}
+
+async function loadUsers(){
+  const q = S.q.users || '';
+  const d = await api('/admin/api/users' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  const rows = d.users || [];
+  let html = '<div class="toolbar"><input type="search" id="searchInput" class="grow" placeholder="Search name, place or IP" value="' + esc(q) + '">' +
+    '<button class="btn primary" id="searchBtn">Search</button><a class="btn" href="' + exportLink('users') + '">Export CSV</a></div>';
+  html += table(['User', 'Place', 'IP &amp; location', 'Device', 'Logs', 'Last seen', 'Status', 'Actions'],
+    rows.length ? rows.map(u => {
+      const dev = u.device;
+      return '<tr><td><div class="strong">' + esc(u.name) + '</div><div class="small">#' + esc(u.id) + ' · joined ' + fmtDate(u.created_ts) + '</div></td>' +
+        '<td>' + (u.place ? '<div class="strong">' + esc(u.place) + '</div>' + (u.reason ? '<div class="small">' + esc(u.reason) + '</div>' : '') : '<span class="small">—</span>') + '</td>' +
+        '<td>' + ipCell(u, u.last_ip) + '</td>' +
+        '<td>' + (dev ? '<div>' + esc(dev.name || dev.model || dev.device_id) + '</div><div class="small">' + esc(dev.model || '') + (dev.app_version ? ' · v' + esc(dev.app_version) : '') + '</div>' : '<span class="small">—</span>') + '</td>' +
+        '<td><span class="chip">' + esc(u.sleep_count || 0) + ' sleep</span> <span class="chip">' + esc(u.walk_count || 0) + ' walks</span><div class="small" style="margin-top:4px">' + esc(u.login_count || 0) + ' sign-ins</div></td>' +
+        '<td>' + fmtTime(u.last_seen) + '<div class="small">' + ago(u.last_seen) + '</div></td>' +
+        '<td><span class="chip ' + (u.blocked ? 'bad' : 'ok') + '">' + (u.blocked ? 'Blocked' : 'Active') + '</span></td>' +
+        '<td><div class="actions">' +
+          '<button class="btn small" data-act="user" data-id="' + esc(u.id) + '" data-op="' + (u.blocked ? 'unblock' : 'block') + '" data-name="' + esc(u.name) + '">' + (u.blocked ? 'Unblock' : 'Block') + '</button>' +
+          '<button class="btn small danger" data-act="user" data-id="' + esc(u.id) + '" data-op="delete" data-name="' + esc(u.name) + '">Delete</button>' +
+        '</div></td></tr>';
+    }).join('') : emptyRow(8, 'No users match.'), 1050);
+  $('#view').innerHTML = html;
+  bindSearch('users');
+  bindUserActs();
+}
+
+async function loadDevices(){
+  const q = S.q.devices || '';
+  const d = await api('/admin/api/devices' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  const rows = d.devices || [];
+  let html = '<div class="toolbar"><input type="search" id="searchInput" class="grow" placeholder="Search device, model, user or IP" value="' + esc(q) + '">' +
+    '<button class="btn primary" id="searchBtn">Search</button></div>';
+  html += table(['Device', 'Account', 'App', 'Home place', 'IP &amp; location', 'Logs', 'Last seen', 'Status', 'Actions'],
+    rows.length ? rows.map(v => '<tr><td><div class="strong">' + esc(v.name || v.model || 'Android device') + '</div><div class="small mono">' + esc(v.device_id) + '</div></td>' +
+      '<td>' + (v.user_name ? '<div class="strong">' + esc(v.user_name) + '</div><div class="small">#' + esc(v.user_id) + '</div>' : '<span class="small">Not linked</span>') + '</td>' +
+      '<td>' + esc(v.app_version || '—') + '<div class="small">' + esc([v.manufacturer, v.model].filter(Boolean).join(' ')) + (v.android ? ' · Android ' + esc(v.android) : '') + '</div></td>' +
+      '<td>' + esc(v.home_place || '—') + '</td>' +
+      '<td>' + ipCell(v, v.ip) + '</td>' +
+      '<td><span class="chip">' + esc(v.sleep_count || 0) + ' sleep</span> <span class="chip">' + esc(v.walk_count || 0) + ' walks</span></td>' +
+      '<td>' + fmtTime(v.last_seen) + '<div class="small">' + ago(v.last_seen) + '</div></td>' +
+      '<td><span class="chip ' + (v.blocked ? 'bad' : 'ok') + '">' + (v.blocked ? 'Blocked' : 'Active') + '</span></td>' +
+      '<td><div class="actions">' +
+        '<button class="btn small" data-act="device" data-id="' + esc(v.device_id) + '" data-op="' + (v.blocked ? 'unblock' : 'block') + '">' + (v.blocked ? 'Unblock' : 'Block') + '</button>' +
+        '<button class="btn small" data-act="device" data-id="' + esc(v.device_id) + '" data-op="clear_logs">Clear logs</button>' +
+        '<button class="btn small danger" data-act="device" data-id="' + esc(v.device_id) + '" data-op="delete">Delete</button>' +
+      '</div></td></tr>').join('') : emptyRow(9, 'No devices synced yet.'), 1080);
+  $('#view').innerHTML = html;
+  bindSearch('devices');
+  bindDeviceActs();
+}
+
+async function loadSleep(){
+  const q = S.q.sleep || '';
+  const d = await api('/admin/api/sleep' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  const rows = d.logs || [];
+  let html = '<div class="toolbar"><input type="search" id="searchInput" class="grow" placeholder="Search user, device, day, place or IP" value="' + esc(q) + '">' +
+    '<button class="btn primary" id="searchBtn">Search</button><a class="btn" href="' + exportLink('sleep') + '">Export CSV</a></div>';
+  html += table(['Date', 'User / device', 'Sleep', 'Snore', 'Body moves', 'Precise location', 'IP &amp; location', 'Updated'],
+    rows.length ? rows.map(r => '<tr><td><div class="strong">' + esc(r.day) + '</div><div class="small">' + (Number(r.source) === 1 ? 'Auto logged' : 'Manual') + '</div></td>' +
+      '<td>' + userLabel(r) + '</td>' +
+      '<td><div class="strong">' + hhmm(r.bed) + ' – ' + hhmm(r.wake) + '</div><div class="small">' + esc(durLabel(r.minutes)) + '</div></td>' +
+      '<td>' + esc(r.snore_count || 0) + (r.snore_max_db ? '<div class="small">peak ' + Number(r.snore_max_db).toFixed(1) + ' dB</div>' : '<div class="small">no loudness</div>') +
+        (r.snore_avg_db ? '<div class="small">avg ' + Number(r.snore_avg_db).toFixed(1) + ' dB</div>' : '') + '</td>' +
+      '<td>' + esc(r.body_moves || 0) + (r.body_move_max ? '<div class="small">max ' + Number(r.body_move_max).toFixed(2) + '</div>' : '') + '</td>' +
+      '<td>' + placeLabel(r) + ((Number(r.lat) || Number(r.lon)) ? '<div class="small mono">' + Number(r.lat).toFixed(5) + ', ' + Number(r.lon).toFixed(5) + '</div>' : '') + '</td>' +
+      '<td>' + ipCell(r, r.ip || r.device_ip) + '</td>' +
+      '<td class="small">' + fmtTime(r.updated_ts) + '</td></tr>').join('') : emptyRow(8, 'No sleep logs synced yet.'), 1120);
+  $('#view').innerHTML = html;
+  bindSearch('sleep');
+}
+
+async function loadWalks(){
+  const q = S.q.walks || '';
+  const d = await api('/admin/api/walks' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  const rows = d.logs || [];
+  let html = '<div class="toolbar"><input type="search" id="searchInput" class="grow" placeholder="Search user, device, day, place or IP" value="' + esc(q) + '">' +
+    '<button class="btn primary" id="searchBtn">Search</button><a class="btn" href="' + exportLink('walks') + '">Export CSV</a></div>';
+  html += table(['Date &amp; time', 'User / device', 'Walk', 'From home', 'Zone label', 'Precise location', 'IP &amp; location', 'Updated'],
+    rows.length ? rows.map(r => '<tr><td><div class="strong">' + esc(r.day || fmtDate(r.start_ts)) + '</div><div class="small">' + fmtTime(r.start_ts) + ' – ' + fmtTime(r.end_ts) + '</div></td>' +
+      '<td>' + userLabel(r) + '</td>' +
+      '<td><div class="strong">' + esc(distLabel(r.distance_m)) + '</div><div class="small">' + esc(durLabel(r.duration_min)) + '</div></td>' +
+      '<td>' + esc(distLabel(r.home_dist_m)) + '</td>' +
+      '<td>' + esc(r.label || '—') + '</td>' +
+      '<td>' + placeLabel(r) + ((Number(r.start_lat) || Number(r.start_lon)) ? '<div class="small mono">' + Number(r.start_lat).toFixed(5) + ', ' + Number(r.start_lon).toFixed(5) + '</div>' : '') + '</td>' +
+      '<td>' + ipCell(r, r.ip || r.device_ip) + '</td>' +
+      '<td class="small">' + fmtTime(r.updated_ts) + '</td></tr>').join('') : emptyRow(8, 'No walk logs synced yet.'), 1150);
+  $('#view').innerHTML = html;
+  bindSearch('walks');
+}
+
+async function loadDownloads(){
+  const d = await api('/admin/api/downloads');
+  const files = d.files || [], events = d.events || [];
+  let html = '<div class="panel" style="margin-bottom:14px"><h3>Upload app file</h3>' +
+    '<div class="upload">' +
+      '<div><label for="upFile">APK or file</label><input type="file" id="upFile"></div>' +
+      '<div><label for="upTitle">Title</label><input type="text" id="upTitle" placeholder="Fitness - Stay Guided"></div>' +
+      '<div><label for="upVersion">Version</label><input type="text" id="upVersion" placeholder="2.59.0"></div>' +
+      '<button class="btn primary" id="upBtn" style="height:40px">Upload</button>' +
+    '</div><div class="small" id="upStatus">Files are stored in community-server/downloads and served at /dl/&lt;filename&gt;. Every download records IP, location and user agent.</div></div>';
+
+  html += '<div class="panel" style="margin-bottom:14px"><h3>Files (' + files.length + ')</h3>' + table(
+    ['File', 'Version', 'Size', 'Status', 'Downloads', 'Uploaded', 'Link', 'Actions'],
+    files.length ? files.map(f => '<tr><td><div class="strong">' + esc(f.title || f.filename) + '</div><div class="small mono">' + esc(f.filename) +
+      (!f.file_exists ? ' · <span style="color:#ffb3ba">file missing on disk</span>' : '') + '</div></td>' +
+      '<td>' + esc(f.version || '—') + '</td><td>' + bytesLabel(f.size) + '</td>' +
+      '<td><span class="chip ' + (f.enabled && f.file_exists ? 'ok' : 'bad') + '">' + (f.enabled && f.file_exists ? 'Live' : (f.enabled ? 'Missing file' : 'Disabled')) + '</span></td>' +
+      '<td><div class="strong">' + esc(f.count || 0) + '</div></td>' +
+      '<td class="small">' + fmtTime(f.uploaded_ts) + '</td>' +
+      '<td><button class="btn small" data-copy="' + esc(location.origin + '/dl/' + encodeURIComponent(f.filename)) + '">Copy link</button></td>' +
+      '<td><div class="actions">' +
+        '<button class="btn small" data-dl="' + esc(f.id) + '" data-op="' + (f.enabled ? 'disable' : 'enable') + '">' + (f.enabled ? 'Disable' : 'Enable') + '</button>' +
+        '<a class="btn small" href="/dl/' + encodeURIComponent(f.filename) + '" target="_blank" rel="noopener">Download</a>' +
+        '<button class="btn small danger" data-dl="' + esc(f.id) + '" data-op="delete" data-name="' + esc(f.filename) + '">Delete</button>' +
+      '</div></td></tr>').join('') : emptyRow(8, 'No files uploaded yet. Upload your APK above.'), 1120) + '</div>';
+
+  html += '<div class="panel"><h3>Recent download events</h3>' + table(
+    ['Time', 'File', 'IP &amp; location', 'Device / browser'],
+    events.length ? events.map(e => '<tr><td>' + fmtTime(e.ts) + '<div class="small">' + ago(e.ts) + '</div></td>' +
+      '<td><div class="strong mono">' + esc(e.filename) + '</div></td>' +
+      '<td>' + ipCell(e, e.ip) + '</td>' +
+      '<td class="small" style="max-width:320px;word-break:break-word">' + esc(e.user_agent || '—') + '</td></tr>').join('') : emptyRow(4, 'No downloads recorded yet.'), 760) + '</div>';
+  $('#view').innerHTML = html;
+
+  $$('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.getAttribute('data-copy'))));
+  $$('[data-dl]').forEach(b => b.addEventListener('click', async () => {
+    const op = b.getAttribute('data-op');
+    if(op === 'delete' && !window.confirm('Delete ' + (b.getAttribute('data-name') || 'this file') + ' from the server?')) return;
+    try {
+      const r = await api('/admin/api/downloads/action', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({id: b.getAttribute('data-dl'), action: op})});
+      toast(r.message || 'Done');
+      loadTab('downloads', true);
+    } catch(e) { toast(e.message, true); }
+  }));
+  $('#upBtn').addEventListener('click', async () => {
+    const file = $('#upFile').files[0];
+    if(!file){ toast('Choose a file first', true); return; }
+    const btn = $('#upBtn');
+    btn.disabled = true;
+    $('#upStatus').textContent = 'Uploading ' + file.name + ' (' + bytesLabel(file.size) + ')...';
+    try {
+      const qs = '?name=' + encodeURIComponent(file.name) + '&title=' + encodeURIComponent($('#upTitle').value.trim()) +
+        '&version=' + encodeURIComponent($('#upVersion').value.trim());
+      const headers = {'X-Admin-Token': S.token, 'Content-Type': 'application/octet-stream'};
+      const res = await fetch('/admin/api/downloads/upload' + qs, {method:'POST', headers, body:file});
+      const data = await res.json();
+      if(!res.ok || data.ok === false) throw new Error(data.message || 'Upload failed');
+      toast('Uploaded ' + data.file.filename);
+      loadTab('downloads', true);
+    } catch(e) {
+      toast(e.message, true);
+      $('#upStatus').textContent = 'Upload failed: ' + e.message;
+      btn.disabled = false;
+    }
+  });
+}
+
+async function loadActivity(){
+  const d = await api('/admin/api/events?limit=300');
+  const rows = d.events || [];
+  $('#view').innerHTML = table(['Time', 'Event', 'User / device', 'IP &amp; location', 'Detail'],
+    rows.length ? rows.map(e => {
+      const kindCls = /fail|block/.test(e.kind) ? 'bad' : (/admin/.test(e.kind) ? 'info' : '');
+      return '<tr><td>' + fmtTime(e.ts) + '<div class="small">' + ago(e.ts) + '</div></td>' +
+        '<td><span class="chip ' + kindCls + '">' + esc(e.kind) + '</span></td>' +
+        '<td>' + (e.user_name ? '<div class="strong">' + esc(e.user_name) + '</div>' : '') +
+          (e.device_name || e.device_id ? '<div class="small">' + esc(e.device_name || e.device_id) + '</div>' : '') +
+          (!e.user_name && !e.device_name && !e.device_id ? '<span class="small">—</span>' : '') + '</td>' +
+        '<td>' + ipCell(e, e.ip) + '</td>' +
+        '<td style="max-width:360px;word-break:break-word">' + esc(e.detail || '—') + '</td></tr>';
+    }).join('') : emptyRow(5, 'No activity recorded yet.'), 900);
+}
+
+function bindSearch(tab){
+  const inp = $('#searchInput');
+  const go = () => { S.q[tab] = inp.value.trim(); loadTab(tab, true); };
+  const btn = $('#searchBtn');
+  if(btn) btn.addEventListener('click', go);
+  if(inp){
+    inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); go(); } });
+    if(tab === S.tab) setTimeout(() => { try { inp.focus(); } catch(e){} }, 0);
+  }
+}
+function bindUserActs(){
+  $$('[data-act="user"]').forEach(b => b.addEventListener('click', async () => {
+    const op = b.getAttribute('data-op');
+    const name = b.getAttribute('data-name') || 'this user';
+    if(op === 'delete' && !window.confirm('Delete user "' + name + '"? Their account and chats are removed from the server.')) return;
+    try {
+      const r = await api('/admin/api/users/action', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({id: b.getAttribute('data-id'), action: op})});
+      toast(r.message || 'Done');
+      loadTab('users', true);
+    } catch(e) { toast(e.message, true); }
+  }));
+}
+function bindDeviceActs(){
+  $$('[data-act="device"]').forEach(b => b.addEventListener('click', async () => {
+    const op = b.getAttribute('data-op');
+    const id = b.getAttribute('data-id');
+    const msgs = {clear_logs:'Clear all sleep and walk logs for this device?', delete:'Delete this device and all its logs?'};
+    if(msgs[op] && !window.confirm(msgs[op])) return;
+    try {
+      const r = await api('/admin/api/devices/action', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({device_id: id, action: op})});
+      toast(r.message || 'Done');
+      loadTab('devices', true);
+    } catch(e) { toast(e.message, true); }
+  }));
+}
+
+const loaders = { overview: loadOverview, users: loadUsers, devices: loadDevices, sleep: loadSleep, walks: loadWalks, downloads: loadDownloads, activity: loadActivity };
+let loadSeq = 0;
+async function loadTab(tab, keepScroll){
+  S.tab = tab;
+  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+  const t = titles[tab] || ['Admin', ''];
+  $('#pageTitle').textContent = t[0];
+  const seq = ++loadSeq;
+  setLoading(true);
+  try {
+    await loaders[tab]();
+    if(seq === loadSeq) $('#pageSub').textContent = t[1];
+    if(keepScroll) $('#pageSub').textContent = t[1];
+  } catch(e) {
+    if(seq === loadSeq){
+      if(S.token) $('#view').innerHTML = '<div class="panel"><div class="empty">' + esc(e.message || 'Could not load data.') + '</div></div>';
+      else return;
+    }
+  } finally {
+    if(seq === loadSeq) setLoading(false);
+  }
+}
+
+/* ---------- boot + auth ---------- */
+$$('.nav-btn').forEach(b => b.addEventListener('click', () => loadTab(b.getAttribute('data-tab'), false)));
+$('#refreshBtn').addEventListener('click', () => loadTab(S.tab, true));
+$('#outBtn').addEventListener('click', async () => {
+  try { await api('/admin/api/logout', {method:'POST'}); } catch(e){}
+  clearSession();
+});
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('#pw').value;
+  const err = $('#loginErr');
+  err.textContent = '';
+  if(!pw){ err.textContent = 'Enter the admin password.'; return; }
+  const btn = $('#loginBtn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const res = await fetch('/admin/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: pw})});
+    const data = await res.json();
+    if(!res.ok || data.ok === false) throw new Error(data.message || 'Sign in failed.');
+    S.token = data.token;
+    localStorage.setItem('fit_admin_token', S.token);
+    $('#pw').value = '';
+    showApp();
+    loadTab('overview', false);
+  } catch(ex) {
+    err.textContent = ex.message || 'Sign in failed.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+});
+function showApp(){
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  loadTab(S.tab || 'overview', false);
+}
+
+$('#pwBtn').addEventListener('click', () => { $('#pwErr').textContent=''; $('#pwCur').value=''; $('#pwNew').value=''; $('#pwNew2').value=''; $('#pwModal').classList.remove('hidden'); });
+$('#pwCancel').addEventListener('click', () => $('#pwModal').classList.add('hidden'));
+$('#pwSave').addEventListener('click', async () => {
+  const cur = $('#pwCur').value, n1 = $('#pwNew').value, n2 = $('#pwNew2').value;
+  const err = $('#pwErr');
+  err.textContent = '';
+  if(n1.length < 6){ err.textContent = 'New password needs 6+ characters.'; return; }
+  if(n1 !== n2){ err.textContent = 'New passwords do not match.'; return; }
+  try {
+    await api('/admin/api/password', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({current: cur, new: n1})});
+    $('#pwModal').classList.add('hidden');
+    toast('Admin password changed');
+  } catch(e) { err.textContent = e.message; }
+});
+
+async function boot(){
+  if(!S.token){ clearSession(); return; }
+  try {
+    await api('/admin/api/me');
+    showApp();
+  } catch(e) {
+    clearSession();
+  }
+}
+boot();
+setInterval(() => {
+  if(!S.token || document.hidden || S.loading) return;
+  const el = document.activeElement;
+  if(el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return;
+  if(!$('#pwModal').classList.contains('hidden')) return;
+  loadTab(S.tab, true);
+}, 30000);
+})();
+</script>
+</body>
+</html>

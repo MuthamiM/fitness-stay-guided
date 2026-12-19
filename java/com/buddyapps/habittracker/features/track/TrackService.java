@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
 
+import com.buddyapps.habittracker.app.TelemetrySync;
 import com.buddyapps.habittracker.core.Db;
 import com.buddyapps.habittracker.core.Notifier;
 import com.buddyapps.habittracker.data.SettingsDao;
@@ -49,6 +50,7 @@ public class TrackService extends Service {
             try { if (tripDetector != null) tripDetector.poll(); } catch (Exception ignored) { }
             updateSnoreState();
             updateMovementState();
+            try { TelemetrySync.maybeSyncAsync(TrackService.this); } catch (Exception ignored) { }
             scheduleNextTick();
         }
     };
@@ -112,6 +114,7 @@ public class TrackService extends Service {
             @Override
             public void onAutoSleepSaved(SleepRecord record) {
                 refreshNotification();
+                try { TelemetrySync.maybeSyncAsync(TrackService.this); } catch (Exception ignored) { }
             }
         });
         snoreDetector = new SnoreDetector(this, sleepDao, snoreDao, settings, handler);

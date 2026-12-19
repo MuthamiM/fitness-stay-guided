@@ -4,10 +4,10 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-/** App database (version 3). Upgrades are additive and never destructive. */
+/** App database (version 8). Upgrades are additive and never destructive. */
 public class Db extends SQLiteOpenHelper {
     private static final String NAME = "habits.db";
-    private static final int VERSION = 7;
+    private static final int VERSION = 8;
 
     private static Db instance;
 
@@ -64,6 +64,18 @@ public class Db extends SQLiteOpenHelper {
         createV6Tables(db);
         createV7Tables(db);
         createV7Columns(db);
+        createV8Columns(db);
+    }
+
+    private void createV8Columns(SQLiteDatabase db) {
+        // Additive: precise place addresses for locations, coordinates + precise place for walks.
+        try { db.execSQL("ALTER TABLE locations ADD COLUMN place_address TEXT NOT NULL DEFAULT ''"); } catch (Exception ignored) { }
+        try { db.execSQL("ALTER TABLE walks ADD COLUMN start_lat REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) { }
+        try { db.execSQL("ALTER TABLE walks ADD COLUMN start_lon REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) { }
+        try { db.execSQL("ALTER TABLE walks ADD COLUMN end_lat REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) { }
+        try { db.execSQL("ALTER TABLE walks ADD COLUMN end_lon REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) { }
+        try { db.execSQL("ALTER TABLE walks ADD COLUMN place_name TEXT NOT NULL DEFAULT ''"); } catch (Exception ignored) { }
+        try { db.execSQL("ALTER TABLE walks ADD COLUMN place_address TEXT NOT NULL DEFAULT ''"); } catch (Exception ignored) { }
     }
 
     private void createV7Tables(SQLiteDatabase db) {
@@ -174,6 +186,10 @@ public class Db extends SQLiteOpenHelper {
             createV7Tables(db);
             createV7Columns(db);
             v = 7;
+        }
+        if (v < 8) {
+            createV8Columns(db);
+            v = 8;
         }
     }
 }

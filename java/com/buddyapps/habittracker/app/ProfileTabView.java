@@ -308,6 +308,91 @@ public class ProfileTabView {
             }
         });
 
+        // Admin console
+        LinearLayout adminCard = card();
+        root.addView(adminCard);
+        adminCard.addView(section("Admin console"));
+        adminCard.addView(infoLine("Server", adminServerLabel()));
+
+        LinearLayout autoRow = new LinearLayout(a);
+        autoRow.setOrientation(LinearLayout.HORIZONTAL);
+        autoRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams arlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        arlp.topMargin = dp(10);
+        autoRow.setLayoutParams(arlp);
+        LinearLayout autoText = new LinearLayout(a);
+        autoText.setOrientation(LinearLayout.VERTICAL);
+        autoText.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView autoTitle = new TextView(a);
+        autoTitle.setText("Auto sync logs");
+        autoTitle.setTextColor(Theme.TEXT_PRIMARY);
+        autoTitle.setTextSize(15);
+        autoText.addView(autoTitle);
+        TextView autoSub = new TextView(a);
+        autoSub.setText("Upload sleep, snore and walk logs to the admin console.");
+        autoSub.setTextColor(Theme.TEXT_SECONDARY);
+        autoSub.setTextSize(12);
+        autoText.addView(autoSub);
+        autoRow.addView(autoText);
+        final Switch autoSwitch = new Switch(a);
+        styleSwitch(autoSwitch);
+        autoSwitch.setChecked(TelemetrySync.isAuto(a));
+        autoRow.addView(autoSwitch);
+        adminCard.addView(autoRow);
+        autoSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            TelemetrySync.setAuto(a, isChecked);
+            if (isChecked) TelemetrySync.maybeSyncAsync(a);
+        });
+
+        adminCard.addView(divider());
+        adminCard.addView(actionRow("Set server address", new View.OnClickListener() {
+            @Override public void onClick(View v) { showServerDialog(); }
+        }));
+        adminCard.addView(actionRow("Sync now", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (TelemetrySync.server(a).length() == 0) {
+                    Toast.makeText(a, "Set the admin server address first.", Toast.LENGTH_SHORT).show();
+                    showServerDialog();
+                    return;
+                }
+                Toast.makeText(a, "Syncing logs...", Toast.LENGTH_SHORT).show();
+                TelemetrySync.syncAsync(a, true, new TelemetrySync.Cb() {
+                    @Override public void onDone(boolean ok, String message) {
+                        if (a.isFinishing() || a.isDestroyed()) return;
+                        Toast.makeText(a, message, Toast.LENGTH_LONG).show();
+                        a.refreshCurrentTab(false);
+                    }
+                });
+            }
+        }));
+        adminCard.addView(actionRow("Open admin console", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                String base = TelemetrySync.server(a);
+                if (base.length() == 0) {
+                    Toast.makeText(a, "Set the admin server address first.", Toast.LENGTH_SHORT).show();
+                    showServerDialog();
+                    return;
+                }
+                try {
+                    Intent browser = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(base + "/admin"));
+                    browser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    a.startActivity(browser);
+                } catch (Exception e) {
+                    Toast.makeText(a, "No browser available.", Toast.LENGTH_SHORT).show();
+                }
+            }
+        }));
+        TextView adminStatus = new TextView(a);
+        adminStatus.setText(adminStatusLabel());
+        adminStatus.setTextColor(Theme.TEXT_SECONDARY);
+        adminStatus.setTextSize(12);
+        LinearLayout.LayoutParams aslp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        aslp.topMargin = dp(8);
+        adminStatus.setLayoutParams(aslp);
+        adminCard.addView(adminStatus);
+
         // Appearance
         LinearLayout appearance = card();
         root.addView(appearance);
@@ -413,6 +498,65 @@ public class ProfileTabView {
         // also include habit progress days roughly by checking 30 day window existence
         // (simple approximation; steps table is the primary tracker asked for)
         return c;
+    }
+
+    private String adminServerLabel() {
+        String base = TelemetrySync.server(a);
+        return base.length() == 0 ? "Not set" : base;
+    }
+
+    private String adminStatusLabel() {
+        SettingsDao s = a.settings();
+        long last = s.getLong(TelemetrySync.KEY_LAST_TS, 0L);
+        String status = s.get(TelemetrySync.KEY_LAST_STATUS, "");
+        if (last <= 0L) return "Not synced yet. Logs stay on this phone until a server is set.";
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd MMM HH:mm", java.util.Locale.US);
+        String when = f.format(new java.util.Date(last));
+        if (status != null && status.length() > 0) return "Last sync: " + when + " — " + status;
+        return "Last sync: " + when;
+    }
+
+    private void showServerDialog() {
+        final EditText input = new EditText(a);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint("https://your-server.example");
+        input.setHintTextColor(Theme.TEXT_SECONDARY);
+        input.setTextColor(Theme.TEXT_PRIMARY);
+        String cur = TelemetrySync.server(a);
+        if (cur.length() > 0) {
+            input.setText(cur);
+            input.setSelection(input.getText().length());
+        }
+        int pad = dp(20);
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, dp(12), pad, 0);
+        box.addView(input, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView hint = new TextView(a);
+        hint.setText("Address of the community server (server.py). Logs sync to its admin console at /admin.");
+        hint.setTextColor(Theme.TEXT_SECONDARY);
+        hint.setTextSize(12);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = dp(10);
+        box.addView(hint, hlp);
+        new AlertDialog.Builder(a, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Admin server address")
+                .setView(box)
+                .setPositiveButton("Save", (d, w) -> {
+                    TelemetrySync.setServer(a, input.getText().toString().trim());
+                    Toast.makeText(a, TelemetrySync.server(a).length() > 0 ? "Server saved." : "Server cleared.", Toast.LENGTH_SHORT).show();
+                    a.refreshCurrentTab(false);
+                })
+                .setNeutralButton("Clear", (d, w) -> {
+                    TelemetrySync.setServer(a, "");
+                    Toast.makeText(a, "Server cleared.", Toast.LENGTH_SHORT).show();
+                    a.refreshCurrentTab(false);
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void showNameDialog() {

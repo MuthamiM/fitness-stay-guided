@@ -186,13 +186,71 @@ public class LocationTracker {
                     List<LocationDao.Sample> pending = dao.pendingNames(12);
                     for (LocationDao.Sample s : pending) {
                         String name = resolveName(s.lat, s.lon);
-                        if (name != null && name.trim().length() > 0) {
-                            dao.updatePlace(s.id, name.trim(), false);
+                        String addr = preciseAddress(context, s.lat, s.lon);
+                        if ((name != null && name.trim().length() > 0) || (addr != null && addr.trim().length() > 0)) {
+                            String keepName = (name != null && name.trim().length() > 0) ? name.trim() : s.placeName;
+                            dao.updatePlace(s.id, keepName, addr == null ? "" : addr.trim(), false);
                         }
                     }
                 } catch (Exception ignored) { }
             }
         }).start();
+    }
+
+    /**
+     * Full street-level address for logs (admin console). Tries Android Geocoder
+     * first, then OSM Nominatim. Blocking: call from a background thread.
+     */
+    public static String preciseAddress(Context context, double lat, double lon) {
+        if (context == null || (lat == 0d && lon == 0d)) return "";
+        try {
+            if (Geocoder.isPresent()) {
+                Geocoder g = new Geocoder(context.getApplicationContext(), Locale.getDefault());
+                List<Address> list = g.getFromLocation(lat, lon, 1);
+                if (list != null && !list.isEmpty()) {
+                    Address a = list.get(0);
+                    String line = a.getAddressLine(0);
+                    if (line != null && line.trim().length() > 0) return line.trim();
+                    StringBuilder sb = new StringBuilder();
+                    appendPart(sb, a.getThoroughfare());
+                    appendPart(sb, a.getSubThoroughfare());
+                    appendPart(sb, a.getSubLocality());
+                    appendPart(sb, a.getLocality());
+                    appendPart(sb, a.getAdminArea());
+                    appendPart(sb, a.getCountryName());
+                    if (sb.length() > 0) return sb.toString();
+                }
+            }
+        } catch (Exception ignored) { }
+        try {
+            String urlStr = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="
+                    + lat + "&lon=" + lon + "&zoom=18&addressdetails=1";
+            HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
+            conn.setRequestProperty("User-Agent", "FitnessStayGuided/1.0 (Android)");
+            conn.setRequestProperty("Accept", "application/json");
+            if (conn.getResponseCode() == 200) {
+                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                br.close();
+                JSONObject root = new JSONObject(sb.toString());
+                String dn = root.optString("display_name", "").trim();
+                if (dn.length() > 0) return dn;
+            }
+            conn.disconnect();
+        } catch (Exception ignored) { }
+        return "";
+    }
+
+    private static void appendPart(StringBuilder sb, String part) {
+        if (part == null) return;
+        String t = part.trim();
+        if (t.length() == 0) return;
+        if (sb.length() > 0) sb.append(", ");
+        sb.append(t);
     }
 
     private String resolveName(double lat, double lon) {
