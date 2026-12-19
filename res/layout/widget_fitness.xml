@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/widget_bg_ios">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Fitness"
+            android:textSize="15sp"
+            android:textColor="#111114"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/widget_day"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Today"
+            android:textSize="11sp"
+            android:textColor="#8E8E93" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_steps_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="0"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#111114" />
+
+    <TextView
+        android:id="@+id/widget_steps_goal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="of 6,000 steps"
+        android:textSize="12sp"
+        android:textColor="#636366" />
+
+    <ProgressBar
+        android:id="@+id/widget_steps_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="8dp"
+        android:layout_marginTop="10dp"
+        android:max="6000"
+        android:progress="0"
+        android:indeterminate="false"
+        android:progressDrawable="@drawable/widget_progress_steps"
+        android:minHeight="6dp"
+        android:maxHeight="6dp" />
+
+    <TextView
+        android:id="@+id/widget_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="10dp"
+        android:background="#E5E5EA"
+        android:text="" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/widget_weather_temp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="--°"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#111114" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="10dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_weather_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No weather yet"
+                android:textSize="13sp"
+                android:textColor="#111114" />
+
+            <TextView
+                android:id="@+id/widget_weather_detail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Open app to refresh"
+                android:textSize="12sp"
+                android:textColor="#636366" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

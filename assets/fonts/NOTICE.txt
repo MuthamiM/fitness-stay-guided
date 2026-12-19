@@ -1,0 +1,3 @@
+Noto Color Emoji bundled under SIL Open Font License 1.1.
+Source: Android platform fonts (fonts.google.com/noto).
+This app uses it so emoji in chats and inputs render as color emoji on any Android device. Apple's emoji font is proprietary and cannot be bundled.
