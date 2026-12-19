@@ -535,7 +535,7 @@ public class ProfileTabView {
         box.addView(input, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView hint = new TextView(a);
-        hint.setText("Address of the community server (server.py). Logs sync to its admin console at /admin.");
+        hint.setText("Address of the admin server (server.py). Logs sync to its console there.");
         hint.setTextColor(Theme.TEXT_SECONDARY);
         hint.setTextSize(12);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(

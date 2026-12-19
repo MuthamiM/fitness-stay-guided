@@ -64,15 +64,12 @@ public final class TelemetrySync {
 
     private TelemetrySync() { }
 
-    /** Configured admin/community server base URL, or "" when not set. */
+    /** Configured admin server base URL, or "" when not set. Only the address set
+     *  in Profile -> Admin console is used; the community server is never a fallback. */
     public static String server(Context ctx) {
         try {
             SettingsDao s = new SettingsDao(Db.get(ctx));
             String url = CommunityClient.base(cleanInput(s.get(KEY_SERVER, "")));
-            if (url.length() == 0) {
-                String comm = CommunityClient.base(s.get("comm_server", ""));
-                if (comm.length() > 0 && !isLocalHost(comm)) url = comm;
-            }
             return url;
         } catch (Exception e) {
             return "";
@@ -86,15 +83,6 @@ public final class TelemetrySync {
         while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
         if (s.endsWith("/admin")) s = s.substring(0, s.length() - 6);
         return s;
-    }
-
-    private static boolean isLocalHost(String url) {
-        try {
-            String h = new java.net.URI(url).getHost();
-            return h != null && (h.equals("127.0.0.1") || h.equals("::1") || h.equalsIgnoreCase("localhost"));
-        } catch (Exception e) {
-            return false;
-        }
     }
 
     public static void setServer(Context ctx, String raw) {
@@ -196,11 +184,6 @@ public final class TelemetrySync {
             body.put("android", Build.VERSION.RELEASE == null ? "" : Build.VERSION.RELEASE);
             body.put("app_version", versionName(ctx));
             body.put("home_place", home);
-            String commServer = CommunityClient.base(settings.get("comm_server", ""));
-            String token = settings.get("comm_token", "");
-            if (token != null && token.length() > 0 && base.equals(commServer)) {
-                body.put("token", token);
-            }
 
             SleepDao sleepDao = new SleepDao(db);
             SnoreDao snoreDao = new SnoreDao(db);
