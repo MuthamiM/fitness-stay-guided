@@ -27,6 +27,12 @@ bash $SKILL_DIR/build-apk.sh habittracker   # produces build/app.apk
 - `community-server/server.py` - reference community server
 - `res`, `assets`, `AndroidManifest.xml`, `app.properties`
 
+## Screenshots
+
+![Home summary](https://raw.githubusercontent.com/MuthamiM/fitness-stay-guided/main/screenshots/screenshot-1.png)
+![Steps](https://raw.githubusercontent.com/MuthamiM/fitness-stay-guided/main/screenshots/screenshot-2.png)
+![Profile and tracking](https://raw.githubusercontent.com/MuthamiM/fitness-stay-guided/main/screenshots/screenshot-3.png)
+
 ## Release
 
 - **v1** - version 2.58.2 (versionCode 88): steps and sleep reliability, walks near home, snore loudness and body movements, emoji picker overlay and keyboard fixes.
