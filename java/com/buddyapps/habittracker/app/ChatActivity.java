@@ -28,6 +28,7 @@ import com.buddyapps.habittracker.core.Avatar;
 import com.buddyapps.habittracker.core.Db;
 import com.buddyapps.habittracker.core.Session;
 import com.buddyapps.habittracker.core.Emoji;
+import com.buddyapps.habittracker.core.EmojiData;
 import com.buddyapps.habittracker.core.MessageBackup;
 import com.buddyapps.habittracker.core.Theme;
 import com.buddyapps.habittracker.data.DmDao;
@@ -55,6 +56,7 @@ public class ChatActivity extends Activity {
     private LinearLayout sharedBox;
     private EditText input;
     private LinearLayout emojiBar;
+    private ScrollView emojiScrollView;
     private LinearLayout emojiGrid;
     private EditText emojiSearch;
     private String[] emojiData;
@@ -298,6 +300,14 @@ public class ChatActivity extends Activity {
         });
         input.setPadding(dp(2), dp(8), dp(2), dp(8));
         input.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        input.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (emojiBar != null && emojiBar.getVisibility() == View.VISIBLE) {
+                    emojiBar.setVisibility(View.GONE);
+                    showKeyboard();
+                }
+            }
+        });
         pill.addView(input);
 
         TextView smiley = new TextView(this);
@@ -345,7 +355,7 @@ public class ChatActivity extends Activity {
             @Override public void onClick(View v) { sendNow(); }
         });
         inputRow.addView(send);
-        content.addView(inputRow);
+        root.addView(inputRow);
 
         // iOS-style emoji keyboard panel: search row, scrolling grid, category tabs.
         emojiBar = new LinearLayout(this);
@@ -358,8 +368,12 @@ public class ChatActivity extends Activity {
         emojiBar.setPadding(dp(10), dp(8), dp(10), dp(8));
         LinearLayout.LayoutParams eblp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        eblp.topMargin = dp(8);
+        eblp.topMargin = dp(6);
+        eblp.leftMargin = dp(8);
+        eblp.rightMargin = dp(8);
+        eblp.bottomMargin = dp(6);
         emojiBar.setLayoutParams(eblp);
+        emojiBar.setClipToOutline(true);
 
         emojiSearch = new EditText(this);
         emojiSearch.setHint("Search emoji");
@@ -385,6 +399,7 @@ public class ChatActivity extends Activity {
 
         ScrollView emojiScroll = new ScrollView(this);
         emojiScroll.setVerticalScrollBarEnabled(false);
+        emojiScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         LinearLayout.LayoutParams eslp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(230));
         eslp.topMargin = dp(8);
@@ -393,6 +408,7 @@ public class ChatActivity extends Activity {
         emojiGrid.setOrientation(LinearLayout.VERTICAL);
         emojiScroll.addView(emojiGrid);
         emojiBar.addView(emojiScroll);
+        emojiScrollView = emojiScroll;
 
         LinearLayout emojiCatsRow = new LinearLayout(this);
         emojiCatsRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -423,7 +439,7 @@ public class ChatActivity extends Activity {
             emojiCatsRow.addView(cv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
         emojiBar.addView(emojiCatsRow);
-        content.addView(emojiBar);
+        root.addView(emojiBar);
 
         buildEmojiStrip();
         rebuildEmojiGrid();
@@ -739,15 +755,49 @@ public class ChatActivity extends Activity {
         messagesBox.addView(row);
     }
 
-        private void buildEmojiStrip() {
-        emojiData = new String[] {};
-        emojiWords = new String[0];
-        emojiCats = new int[0];
+    private void buildEmojiStrip() {
+        emojiData = EmojiData.EMOJI;
+        emojiWords = EmojiData.WORDS;
+        emojiCats = EmojiData.CATS;
     }
 
     private void toggleEmoji() {
         if (emojiBar == null) return;
-        emojiBar.setVisibility(emojiBar.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+        boolean showing = emojiBar.getVisibility() == View.VISIBLE;
+        if (showing) {
+            emojiBar.setVisibility(View.GONE);
+            showKeyboard();
+        } else {
+            // Hide the keyboard first so the emoji panel never draws over it.
+            try {
+                android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                        getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null && input != null) {
+                    imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
+                }
+            } catch (Exception ignored) { }
+            emojiBar.setVisibility(View.VISIBLE);
+            if (emojiScrollView != null) {
+                emojiScrollView.post(new Runnable() {
+                    @Override public void run() { emojiScrollView.scrollTo(0, 0); }
+                });
+            }
+        }
+        if (scrollView != null) {
+            scrollView.post(new Runnable() {
+                @Override public void run() { scrollView.fullScroll(View.FOCUS_DOWN); }
+            });
+        }
+    }
+
+    private void showKeyboard() {
+        try {
+            if (input == null) return;
+            input.requestFocus();
+            android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                    getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+        } catch (Exception ignored) { }
     }
 
     private void highlightEmojiCategory() {
